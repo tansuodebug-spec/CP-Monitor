@@ -28,18 +28,22 @@
 
 GLM、Kimi、MiniMax、Codex……这些 Coding 订阅大多按 **5 小时 / 周 / 月**窗口计费，超额会被降速甚至停用，但用量分散在十几个控制台里，每个都得单独登录才看得到。本项目在本机定时轮询各家的用量接口，把窗口余量、余额、重置时间汇总成一屏，越线时推送到钉钉群；数据落在本机 SQLite，刷新页面、关浏览器、重启服务都不丢。
 
-
 <a id="screenshots"></a>
 
 ## 📷 界面截图
 
 > 以下截图中的账号名、余额与用量均为**模拟数据**，仅用于展示界面形态。
 
-| 仪表盘（多账号一屏）                                                                         | 添加账号（凭据 + 账号级阈值）                                                                                |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [![仪表盘：多账号用量卡片、进度条与告警状态](docs/screenshot.png)](docs/screenshot.png)       | [![添加账号：选择订阅类型、填写凭据与阈值](docs/screenshot-add-account.png)](docs/screenshot-add-account.png) |
-| **用量历史（24h / 3d / 7d / 30d）**                                                    | **墨水屏推送（可选）**                                                                                 |
-| [![用量历史：剩余量时间曲线与图例](docs/screenshot-history.png)](docs/screenshot-history.png) | [![墨水屏：账号余量摘要与进度条](docs/screenshot-ink-screen.jpg)](docs/screenshot-ink-screen.jpg)             |
+<table>
+  <tr>
+    <td width="50%" align="center"><b>仪表盘（多账号一屏）</b><br><img src="docs/screenshot.png" alt="仪表盘：多账号用量卡片、进度条与告警状态" width="98%"></td>
+    <td width="50%" align="center"><b>添加账号（凭据 + 账号级阈值）</b><br><img src="docs/screenshot-add-account.png" alt="添加账号：选择订阅类型、填写凭据与阈值" width="98%"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>用量历史（24h / 3d / 7d / 30d）</b><br><img src="docs/screenshot-history.png" alt="用量历史：剩余量时间曲线与图例" width="98%"></td>
+    <td align="center"><b>墨水屏推送（可选）</b><br><img src="docs/screenshot-ink-screen.jpg" alt="墨水屏：账号余量摘要与进度条" width="55%"></td>
+  </tr>
+</table>
 
 <a id="why"></a>
 
