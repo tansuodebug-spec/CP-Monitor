@@ -32,19 +32,13 @@ GLM、Kimi、MiniMax、Codex……这些 Coding 订阅大多按 **5 小时 / 周
 
 ## 📷 界面截图
 
-> 以下截图中的账号名、余额与用量均为**模拟数据**，仅用于展示界面形态。
+> 以下截图中的账号名、余额与用量均为**模拟数据**，仅用于展示界面形态；点击图片可查看原图。
 
-<p align="center">
-  <img src="docs/screenshot.png" width="450" alt="仪表盘：多账号用量卡片、进度条与告警状态">
-  <img src="docs/screenshot-add-account.png" width="450" alt="添加账号：选择订阅类型、填写凭据与阈值">
-</p>
-<p align="center"><sub><b>仪表盘</b>（多账号一屏）　　　　<b>添加账号</b>（凭据 + 账号级阈值）</sub></p>
-
-<p align="center">
-  <img src="docs/screenshot-history.png" width="450" alt="用量历史：剩余量时间曲线与图例">
-  <img src="docs/screenshot-ink-screen.jpg" width="450" alt="墨水屏：账号余量摘要与进度条">
-</p>
-<p align="center"><sub><b>用量历史</b>（24 小时 / 3 天 / 7 天 / 30 天）　　　　<b>墨水屏推送</b>（可选功能）</sub></p>
+| 仪表盘（多账号一屏） | 添加账号（凭据 + 账号级阈值） |
+| --- | --- |
+| [![仪表盘：多账号用量卡片、进度条与告警状态](docs/screenshot.png)](docs/screenshot.png) | [![添加账号：选择订阅类型、填写凭据与阈值](docs/screenshot-add-account.png)](docs/screenshot-add-account.png) |
+| **用量历史（24 小时 / 3 天 / 7 天 / 30 天）** | **墨水屏推送（可选功能）** |
+| [![用量历史：剩余量时间曲线与图例](docs/screenshot-history.png)](docs/screenshot-history.png) | [![墨水屏：账号余量摘要与进度条](docs/screenshot-ink-screen.jpg)](docs/screenshot-ink-screen.jpg) |
 
 <a id="why"></a>
 
