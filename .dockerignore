@@ -1,0 +1,11 @@
+.git
+.github
+.freebuff
+data
+docs
+node_modules
+*.log
+*.db
+*.db-wal
+*.db-shm
+参考项目

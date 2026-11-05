@@ -45,7 +45,7 @@
 
     <div class="cfg-body" id="cfg-tab-notify">
       <h3>钉钉群机器人告警</h3>
-      <p class="note">后端在任一指标越过阈值时通过钉钉 Webhook 推送 Markdown 告警（服务端发送，可读取真实回执）。同一指标越线只推一次，回落到阈值另一侧后重新武装。Token / 密钥仅保存在本机 <code>data/settings.json</code>。<b>告警阈值按账号单独设置</b>（各账号计费方式与额度不同）：添加 / 编辑账号时可为每个指标设定。</p>
+      <p class="note">后端在任一指标越过阈值时通过钉钉 Webhook 推送 Markdown 告警（服务端发送，可读取真实回执）。同一指标越线只推一次，回落到阈值另一侧后重新武装。Token / 密钥仅保存在本机 <code>data/monitor.db</code>（SQLite）。<b>告警阈值按账号单独设置</b>（各账号计费方式与额度不同）：添加 / 编辑账号时可为每个指标设定。</p>
       <div class="switch-row">
         <label class="strong"><input type="checkbox" id="cfg-enabled"> 启用告警推送</label>
       </div>
@@ -228,7 +228,7 @@
 
   <footer>
     <div id="proc-info" style="margin-bottom:6px"></div>
-    后端轮询官方接口并保存用量快照到本机 <code>data/</code>（accounts / settings / usage / alerts）——页面刷新、浏览器关闭都不丢数据。<br>
+    后端轮询官方接口并保存用量快照到本机 <code>data/monitor.db</code>（SQLite：accounts / usage / history_points / alerts 等表）——页面刷新、浏览器关闭都不丢数据。<br>
     已支持订阅：<span id="footer-providers"></span> · 新增厂商只需在 <code>server/providers/</code> 注册一个适配器，前端自动适配 · Key 明文存本机，请勿把 data/ 目录外传。
   </footer>
 </div>

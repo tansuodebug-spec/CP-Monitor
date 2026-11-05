@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 语法检查（node --check 全量）
+        run: |
+          set -euo pipefail
+          files=$(git ls-files '*.js')
+          echo "$files"
+          echo "$files" | while IFS= read -r f; do node --check "$f"; done
+
+      - name: 单元测试（provider 解析，mock fetch）
+        run: npm test
+
+      - name: 启动冒烟（起服务 → 请求 / 与 /api/state）
+        run: |
+          set -euo pipefail
+          PORT=5598 node server/index.js &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5598/api/state > /dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "${ready:-0}" != "1" ]; then
+            echo "服务在 30s 内未就绪" >&2
+            exit 1
+          fi
+
+          curl -fsS http://127.0.0.1:5598/ | grep -q "LLM 用量监控"
+          curl -fsS http://127.0.0.1:5598/api/providers | grep -q '"glm"'
+          echo "冒烟通过"

@@ -155,7 +155,7 @@ const scheduler = createScheduler({
   runAll,
 });
 
-// 定时模型调用测试（账号级开关/时间/周期/提示词，结果存 data/tests.json）
+// 定时模型调用测试（账号级开关/时间/周期/提示词，结果存 data/monitor.db 的 tests 表）
 const testScheduler = createTestScheduler({ getAccounts: () => accounts });
 
 // ───────────────────────── HTTP 基础设施 ─────────────────────────

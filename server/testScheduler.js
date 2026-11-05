@@ -3,7 +3,7 @@
  *
  * 每个账号可独立配置（account.test）：
  *   { enabled, time: "HH:mm", days: [0-6]（0=周日）, prompt, model, baseUrl, keyOverride }
- * 到点后端直接调该账号的 chat 接口（不带任何系统提示词），结果存 data/tests.json。
+ * 到点后端直接调该账号的 chat 接口（不带任何系统提示词），结果存 data/monitor.db 的 tests 表。
  *
  * 调度实现：20 秒一跳的分钟匹配（保证每分钟至少检查 3 次，不会错过整分钟的
  * 到期），以 `日期|时间` 为去重键防止同分钟重复触发，键持久化使快速重启也

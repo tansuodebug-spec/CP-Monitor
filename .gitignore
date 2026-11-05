@@ -6,4 +6,4 @@ data-backup-*/
 *.db-wal
 *.db-shm
 参考项目/
-docs/
+docs/.DS_Store

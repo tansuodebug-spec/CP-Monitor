@@ -1,0 +1,13 @@
+services:
+  llm-usage-monitor:
+    build: .
+    image: llm-usage-monitor:latest
+    container_name: llm-usage-monitor
+    ports:
+      - "5590:5590"
+    volumes:
+      # 数据持久化：宿主机 ./data ↔ 容器 /app/data（monitor.db）
+      - ./data:/app/data
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped

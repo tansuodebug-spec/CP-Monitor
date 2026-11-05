@@ -1,0 +1,72 @@
+name: 厂商接口失效
+description: 某家供应商突然查询失败、数据为 0 或明显不对
+labels: [bug, provider]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        厂商未公开的用量接口随时可能变更。报错请**粘贴文本并脱敏**（不要包含 API Key、Cookie 或 monitor.db 内容）。
+  - type: dropdown
+    id: provider
+    attributes:
+      label: 供应商
+      options:
+        - GLM Coding Plan
+        - Kiro
+        - DeepSeek
+        - Kimi For Coding
+        - MiniMax Coding Plan
+        - OpenCode Go
+        - ZenMux
+        - 火山方舟
+        - StepFun
+        - SiliconFlow
+        - OpenRouter
+        - ChatGPT Codex
+        - Novita AI
+        - 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: 现象
+      options:
+        - 查询失败（卡片显示「查询失败」）
+        - 查询成功但数值为 0 / 明显不对
+        - 重置时间不对
+        - 之前的账号突然变成未登录 / 凭据失效
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: 错误信息
+      description: 卡片上的错误文本，或控制台里 `[poll] ... 失败` 那一行（脱敏后）
+    validations:
+      required: true
+  - type: input
+    id: since
+    attributes:
+      label: 大概从什么时候开始
+      placeholder: 例如 2026-11-04 下午，或「升级到某版本后」
+    validations:
+      required: false
+  - type: dropdown
+    id: console
+    attributes:
+      label: 厂商官网 / 控制台里还能正常看到用量吗
+      description: 用于区分「你的账号问题」与「接口变更」
+      options:
+        - 能正常看到
+        - 控制台也看不到 / 登录异常
+        - 没查过
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node 版本
+      placeholder: v24.10.0
+    validations:
+      required: false

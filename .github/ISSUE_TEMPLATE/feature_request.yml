@@ -1,0 +1,31 @@
+name: 功能请求
+description: 申请新功能或新厂商支持
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: 类型
+      options:
+        - 新厂商/订阅类型支持
+        - 告警渠道（钉钉以外的推送方式）
+        - 仪表盘 / 历史图表
+        - 部署与运维
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 需求描述
+      description: |
+        新厂商请说明：订阅/计费方式（窗口百分比 / 额度池 / 预付余额）、凭据形态、额度查询接口（若已知，附接口地址与返回示例，**脱敏后**）。
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 使用场景
+      description: 你在什么场景下需要这个功能
+    validations:
+      required: false

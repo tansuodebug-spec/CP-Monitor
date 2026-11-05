@@ -1,0 +1,50 @@
+name: Bug 报告
+description: 反馈运行错误或行为异常
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 报告前请先搜索现有 Issue，确认问题未被重复提交。
+  - type: input
+    id: node-version
+    attributes:
+      label: Node 版本
+      description: "node -v 的输出（需 ≥ 22.13，见 README「Node 版本要求」）"
+      placeholder: v22.14.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 从启动到出现问题的完整操作步骤
+      placeholder: |
+        1. npm start 启动
+        2. 添加 XX 账号
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为与实际行为
+      description: 期望发生什么，实际发生了什么
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台输出 / 截图
+      description: 报错信息请粘贴文本；**注意脱敏，不要包含 API Key、凭据或 monitor.db 内容**
+    validations:
+      required: false

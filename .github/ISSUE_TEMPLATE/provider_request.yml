@@ -1,0 +1,65 @@
+name: 适配新厂商
+description: 申请支持新的订阅 / 计费平台
+labels: [provider, enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先搜索现有 Issue，并在 README「支持的厂商」中确认尚未支持。
+        接口调研是这类需求的主要成本：能提供额度接口形态（地址 + 脱敏返回示例）的需求，落地概率高得多。
+  - type: input
+    id: provider
+    attributes:
+      label: 厂商 / 订阅名称
+      placeholder: 例如 Xiaomi MiMo、Qwen Coding Plan
+    validations:
+      required: true
+  - type: dropdown
+    id: billing
+    attributes:
+      label: 计费方式
+      options:
+        - 订阅窗口百分比（5 小时 / 周 / 月，如 GLM Coding Plan）
+        - 额度池 / Credit（有总额与已用，如 Kiro）
+        - 预付充值余额（如 DeepSeek、SiliconFlow）
+        - 不清楚 / 以上都不是
+    validations:
+      required: true
+  - type: textarea
+    id: credentials
+    attributes:
+      label: 凭据形态
+      description: 查额度需要什么凭据？API Key / AK·SK / CLI 导出的 JSON……本项目只接入官方 API 凭据，不接受浏览器登录态或 Cookie。
+      placeholder: 例如：控制台里的 API Key，形如 sk-xxx
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: 额度查询接口（若已知）
+      description: |
+        地址、请求头、返回示例（**务必脱敏**）。若是从网页控制台抓到的非公开接口，请说明。
+      placeholder: |
+        GET https://api.example.com/user/quota
+        Authorization: Bearer <key>
+        → {"used": 42, "limit": 100, "reset_at": "..."}
+    validations:
+      required: false
+  - type: input
+    id: reference
+    attributes:
+      label: 参考资料
+      description: 官方文档 / 社区项目 / 抓包结论的链接
+    validations:
+      required: false
+  - type: dropdown
+    id: pr
+    attributes:
+      label: 是否愿意自己提 PR
+      description: 愿意的话可直接参考 CONTRIBUTING.md 的「新增厂商适配器」与测试模板
+      options:
+        - 愿意，我可以写适配器
+        - 可以提供接口资料，但不会写代码
+        - 都可以
+    validations:
+      required: true

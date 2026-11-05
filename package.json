@@ -5,9 +5,36 @@
   "type": "module",
   "main": "server/index.js",
   "scripts": {
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "test": "node --test"
   },
   "engines": {
-    "node": ">=22.5"
-  }
+    "node": ">=22.13"
+  },
+  "license": "MIT",
+  "author": "supermanchuria",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/supermanchuria/CP-Monitor.git"
+  },
+  "homepage": "https://github.com/supermanchuria/CP-Monitor#readme",
+  "bugs": {
+    "url": "https://github.com/supermanchuria/CP-Monitor/issues"
+  },
+  "keywords": [
+    "llm",
+    "usage-monitor",
+    "quota",
+    "coding-plan",
+    "glm",
+    "kimi",
+    "minimax",
+    "codex",
+    "kiro",
+    "deepseek",
+    "openrouter",
+    "dashboard",
+    "self-hosted",
+    "zero-dependency"
+  ]
 }
