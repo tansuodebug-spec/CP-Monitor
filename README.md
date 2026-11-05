@@ -1,5 +1,34 @@
 <div align="center">
 
+# CP-Monitor
+
+**十多家 LLM 订阅的额度，收进一个本地面板；快用超了，钉钉先叫你一声。**
+
+<p align="center">
+  <a href="#screenshots">界面截图</a> •
+  <a href="#why">为什么用它</a> •
+  <a href="#quick-start">快速开始</a> •
+  <a href="#features">功能一览</a> •
+  <a href="#providers">支持的厂商</a> •
+  <a href="#install">安装与启动</a> •
+  <a href="#architecture">架构</a> •
+  <a href="#docs">文档</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/supermanchuria/CP-Monitor/actions/workflows/ci.yml"><img src="https://github.com/supermanchuria/CP-Monitor/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/node-%E2%89%A5%2022.13-brightgreen" alt="Node ≥ 22.13"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="dependencies: 0">
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey" alt="platform">
+  <img src="https://img.shields.io/badge/telemetry-none-success" alt="telemetry: none">
+</p>
+
+---
+
+GLM、Kimi、MiniMax、Codex……这些 Coding 订阅大多按 **5 小时 / 周 / 月**窗口计费，超额会被降速甚至停用，但用量分散在十几个控制台里，每个都得单独登录才看得到。本项目在本机定时轮询各家的用量接口，把窗口余量、余额、重置时间汇总成一屏，越线时推送到钉钉群；数据落在本机 SQLite，刷新页面、关浏览器、重启服务都不丢。
+
+
 <a id="screenshots"></a>
 
 ## 📷 界面截图
