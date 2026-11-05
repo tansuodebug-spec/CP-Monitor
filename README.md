@@ -42,13 +42,9 @@ GLM、Kimi、MiniMax、Codex……这些 Coding 订阅大多按 **5 小时 / 周
 
 <p align="center">
   <img src="docs/screenshot-history.png" width="450" alt="用量历史：剩余量时间曲线与图例">
+  <img src="docs/screenshot-ink-screen.jpg" width="450" alt="墨水屏：账号余量摘要与进度条">
 </p>
-<p align="center"><sub><b>用量历史</b>（24 小时 / 3 天 / 7 天 / 30 天）</sub></p>
-
-<p align="center">
-  <img src="docs/screenshot-ink-screen.jpg" width="240" alt="墨水屏：账号余量摘要与进度条">
-</p>
-<p align="center"><sub><b>墨水屏推送</b>（可选功能）· <a href="docs/ink-screen.md">配置文档</a></sub></p>
+<p align="center"><sub><b>用量历史</b>（24 小时 / 3 天 / 7 天 / 30 天）　　　　<b>墨水屏推送</b>（可选功能）</sub></p>
 
 <a id="why"></a>
 
