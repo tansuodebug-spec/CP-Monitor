@@ -24,21 +24,29 @@
   <img src="https://img.shields.io/badge/telemetry-none-success" alt="telemetry: none">
 </p>
 
+</div>
+
 ---
 
+## 📝 项目说明
+
 GLM、Kimi、MiniMax、Codex……这些 Coding 订阅大多按 **5 小时 / 周 / 月**窗口计费，超额会被降速甚至停用，但用量分散在十几个控制台里，每个都得单独登录才看得到。本项目在本机定时轮询各家的用量接口，把窗口余量、余额、重置时间汇总成一屏，越线时推送到钉钉群；数据落在本机 SQLite，刷新页面、关浏览器、重启服务都不丢。
+
+---
 
 <a id="screenshots"></a>
 
 ## 📷 界面截图
 
-> 以下截图中的账号名、余额与用量均为**模拟数据**，仅用于展示界面形态；点击图片可查看原图。
+以下截图中的账号名、余额与用量均为**模拟数据**，仅用于展示界面形态；点击图片可查看原图。
 
 | 仪表盘（多账号一屏） | 添加账号（凭据 + 账号级阈值） |
 | --- | --- |
 | [![仪表盘：多账号用量卡片、进度条与告警状态](docs/screenshot.png)](docs/screenshot.png) | [![添加账号：选择订阅类型、填写凭据与阈值](docs/screenshot-add-account.png)](docs/screenshot-add-account.png) |
 | **用量历史（24 小时 / 3 天 / 7 天 / 30 天）** | **墨水屏推送（可选功能）** |
 | [![用量历史：剩余量时间曲线与图例](docs/screenshot-history.png)](docs/screenshot-history.png) | [![墨水屏：账号余量摘要与进度条](docs/screenshot-ink-screen.jpg)](docs/screenshot-ink-screen.jpg) |
+
+---
 
 <a id="why"></a>
 
@@ -49,6 +57,8 @@ GLM、Kimi、MiniMax、Codex……这些 Coding 订阅大多按 **5 小时 / 周
 - **关掉页面也在跑**：轮询在后端，网页只是看板；用量快照、30 天历史、告警记录都落本机 SQLite。
 - **顺手验活**：给账号排定时模型调用测试，真发一次 chat 请求，确认订阅没被降级、网关没掉。
 - **零依赖、无遥测**：不装 npm 包、不连第三方服务器，凭据只存在本机 `data/monitor.db`。
+
+---
 
 <a id="quick-start"></a>
 
@@ -73,6 +83,8 @@ npm start        # 启动后打开 http://127.0.0.1:5590
 > [!WARNING]
 > 服务默认监听 `0.0.0.0`，只在本机用请以 `HOST=127.0.0.1 npm start` 启动；凭据保存在本机 `data/` 目录，完整说明见 [安全提示](#security)。
 
+---
+
 <a id="features"></a>
 
 ## ✨ 功能一览
@@ -82,6 +94,8 @@ npm start        # 启动后打开 http://127.0.0.1:5590
 - 定时模型调用测试：工作日或自选周几，可为中转网关覆盖接口地址、模型名与 Key
 - 墨水屏推送（可选功能，[文档](docs/ink-screen.md)）
 - 单文件 SQLite 存储，旧版 JSON 数据自动迁移
+
+---
 
 <a id="providers"></a>
 
@@ -104,6 +118,8 @@ npm start        # 启动后打开 http://127.0.0.1:5590
 | Novita AI           | API Key                                                                              | 预付充值余额   | 剩余金额（USD，原始单位 0.0001 USD 已换算）                        |
 
 接口口径来源与暂未支持的厂商见 [各厂商接入方式](#providers-detail)。
+
+---
 
 <a id="install"></a>
 
@@ -176,6 +192,8 @@ docker run -d --name llm-usage-monitor -p 5590:5590 \
 
 工具栏下拉切换（30 秒 ~ 30 分钟），改完立即生效；「暂停轮询」后沿用上次快照，恢复后继续。
 
+---
+
 <a id="providers-detail"></a>
 
 ## 🔍 各厂商接入方式
@@ -191,6 +209,8 @@ docker run -d --name llm-usage-monitor -p 5590:5590 \
 欢迎补充调研结论，提 Issue 说明即可。
 
 </details>
+
+---
 
 <a id="architecture"></a>
 
@@ -224,6 +244,8 @@ data/                   运行时生成：monitor.db（SQLite，WAL 模式）；
 流程就三步：在 `server/providers/xxx.js` 写一个适配器 → 在 `server/providers/index.js` 的 `REGISTRY` 注册 → 完成，前端表单、卡片、账号级阈值、告警、墨水屏模板占位符全部自动适配。
 
 Meter 各字段的含义、三个 unit 对应的卡片形态与告警判定、错误处理约定、mock fetch 测试模板与提交前 checklist，见 [CONTRIBUTING.md · 新增厂商适配器](.github/CONTRIBUTING.md#新增厂商适配器)。
+
+---
 
 <a id="features-detail"></a>
 
@@ -277,6 +299,8 @@ Meter 各字段的含义、三个 unit 对应的卡片形态与告警判定、�
 
 </details>
 
+---
+
 <a id="docs"></a>
 
 ## 📚 文档
@@ -291,12 +315,17 @@ Meter 各字段的含义、三个 unit 对应的卡片形态与告警判定、�
 | [墨水屏推送](docs/ink-screen.md)           | 开放平台配置、模板变量                      |
 | [HTTP API](docs/api.md)                    | 全部接口一览                                |
 
+---
+
 <a id="security"></a>
 
 ## 🔒 安全提示
 
-- API Key / Kiro 凭据 / 钉钉加签密钥 / 墨水屏 Client Secret **明文**保存在本机 `data/monitor.db`（SQLite），请勿外传该目录；
-- 服务**没有任何登录鉴权**。默认监听 `0.0.0.0` 便于局域网访问，任何能访问该端口的人都可以读取账号列表、增删账号、修改设置——只在本机用请 `HOST=127.0.0.1 npm start`；需要多人访问请自行在反向代理层加认证。
+> [!WARNING]
+> - API Key / Kiro 凭据 / 钉钉加签密钥 / 墨水屏 Client Secret **明文**保存在本机 `data/monitor.db`（SQLite），请勿外传该目录；
+> - 服务**没有任何登录鉴权**。默认监听 `0.0.0.0` 便于局域网访问，任何能访问该端口的人都可以读取账号列表、增删账号、修改设置——只在本机用请 `HOST=127.0.0.1 npm start`；需要多人访问请自行在反向代理层加认证。
+
+---
 
 ## ⚖️ 免责声明
 
@@ -305,17 +334,35 @@ Meter 各字段的含义、三个 unit 对应的卡片形态与告警判定、�
 - Kiro 适配仅解析用户在自己设备上通过 Kiro-account-manager 导出的账号文件，与该第三方工具无关联；Kiro 适配同样仅用于监控用户自己的账号。
 - 本项目与上述各厂商（GLM / Z.ai、Kiro / AWS、DeepSeek、Kimi / Moonshot、MiniMax、OpenAI 等）均**无官方关联**，未获得任何厂商的认可或赞助。所有产品名称、Logo 与商标均归其各自所有者所有，仅在描述性用途下引用。
 
+---
+
 ## 🤝 贡献与安全
 
 - 开发环境、自测方法、新增厂商指南与提交前 checklist：[CONTRIBUTING.md](.github/CONTRIBUTING.md)
 - 安全问题（含凭据明文存储的设计边界）请按 [SECURITY.md](.github/SECURITY.md) 私密上报，勿开公开 Issue。
 
+---
+
 ## 📄 License
 
 [MIT](LICENSE) © 2026 supermanchuria
+
+---
 
 <a id="thanks"></a>
 
 ## 🙏 致谢
 
 本项目的多个供应商适配器（GLM Coding Plan、ChatGPT Codex、OpenCode Go、Novita 等）的用量解析口径移植自开源项目 [cc-switch](https://github.com/farion1231/cc-switch)（Claude Code / Codex / Gemini CLI 供应商配置切换工具）。感谢 cc-switch 的开源实现——各厂商未文档化的接口形态与计费口径整理工作大半由它趟平，本项目得以站在它的肩膀上。
+
+---
+
+<div align="center">
+
+如果这个项目对你有帮助，欢迎给一个 ⭐️ Star！
+
+**[快速开始](#quick-start)** • **[支持的厂商](#providers)** • **[问题反馈](https://github.com/supermanchuria/CP-Monitor/issues)**
+
+<sub>本地运行 · 零依赖 · 无遥测</sub>
+
+</div>
