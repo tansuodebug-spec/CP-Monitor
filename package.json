@@ -1,0 +1,13 @@
+{
+  "name": "llm-usage-monitor",
+  "version": "1.0.0",
+  "description": "多厂商 LLM 订阅用量监控与钉钉告警（后端定时轮询 + Web 仪表盘，零依赖，SQLite 存储）",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

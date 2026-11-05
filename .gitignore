@@ -1,0 +1,9 @@
+node_modules/
+data/
+data-backup-*/
+*.log
+*.db
+*.db-wal
+*.db-shm
+参考项目/
+docs/

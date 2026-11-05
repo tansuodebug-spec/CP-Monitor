@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM 用量监控 · 多厂商订阅告警</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <div class="toolbar">
+    <div class="brand">
+      <h1>LLM 用量监控</h1>
+      <div class="sub">后端定时轮询 · 多厂商订阅 · 钉钉群告警 · 刷新不丢数据</div>
+    </div>
+    <div class="tools">
+      <label>读取间隔
+        <select id="interval">
+          <option value="30">30 秒</option>
+          <option value="60" selected>1 分钟</option>
+          <option value="300">5 分钟</option>
+          <option value="600">10 分钟</option>
+          <option value="1800">30 分钟</option>
+        </select>
+      </label>
+      <span class="sched" id="sched" title="后端轮询状态"></span>
+      <button id="btn-cfg" class="ghost">⚙ 设置<span id="cfg-dot" class="cfg-dot"></span></button>
+      <button id="btn-refresh-all" class="ghost">全部刷新</button>
+      <button id="btn-pause" class="ghost">暂停轮询</button>
+      <button id="btn-add">＋ 添加账号</button>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <dialog id="cfg">
+    <div class="cfg-head">
+      <h3>设置</h3>
+      <div class="cfg-tabs">
+        <button type="button" class="cfg-tab active" data-tab="notify">告警推送</button>
+        <button type="button" class="cfg-tab" data-tab="epd">墨水屏推送</button>
+      </div>
+      <button type="button" class="icon-btn" id="cfg-close" title="关闭">✕</button>
+    </div>
+
+    <div class="cfg-body" id="cfg-tab-notify">
+      <h3>钉钉群机器人告警</h3>
+      <p class="note">后端在任一指标越过阈值时通过钉钉 Webhook 推送 Markdown 告警（服务端发送，可读取真实回执）。同一指标越线只推一次，回落到阈值另一侧后重新武装。Token / 密钥仅保存在本机 <code>data/settings.json</code>。<b>告警阈值按账号单独设置</b>（各账号计费方式与额度不同）：添加 / 编辑账号时可为每个指标设定。</p>
+      <div class="switch-row">
+        <label class="strong"><input type="checkbox" id="cfg-enabled"> 启用告警推送</label>
+      </div>
+      <div class="field full">
+        <label>Webhook access_token（粘贴机器人 Webhook 地址或仅 token）</label>
+        <input type="password" id="cfg-token" placeholder="https://oapi.dingtalk.com/robot/send?access_token=xxxx 或仅填 token" autocomplete="off">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>安全设置</label>
+          <select id="cfg-mode">
+            <option value="keyword">自定义关键词</option>
+            <option value="sign">加签</option>
+            <option value="both">关键词 + 加签</option>
+          </select>
+        </div>
+        <div class="field" id="f-keyword">
+          <label>关键词（须与机器人安全设置一致）</label>
+          <input type="text" id="cfg-keyword" placeholder="例如：用量告警" autocomplete="off">
+        </div>
+        <div class="field" id="f-secret">
+          <label>加签密钥（SEC 开头）</label>
+          <input type="password" id="cfg-secret" placeholder="SECxxxxxxxx..." autocomplete="off">
+        </div>
+      </div>
+
+      <h3 class="mt">消息模板</h3>
+      <div class="field full">
+        <label>告警标题（支持占位符）</label>
+        <input type="text" id="cfg-title" autocomplete="off">
+      </div>
+      <div class="field full">
+        <label>告警正文模板（Markdown · 占位符）</label>
+        <textarea id="cfg-template" rows="9" spellcheck="false"></textarea>
+        <span class="note" style="margin-top:6px">通用占位符 <code>{供应商}</code> <code>{账号}</code> <code>{窗口}</code> <code>{已用}</code> <code>{剩余}</code> <code>{阈值}</code> <code>{重置}</code> <code>{时间}</code>；额度池（Kiro）额外 <code>{额度已用}</code> <code>{额度总额}</code> <code>{额度剩余}</code>；余额（DeepSeek）额外 <code>{剩余金额}</code> <code>{币种}</code> <code>{可用状态}</code> <code>{明细}</code>。未用到的占位符发送时置空。</span>
+      </div>
+      <div class="panel-foot">
+        <button id="cfg-save">保存设置</button>
+        <button id="cfg-test" class="ghost">发送测试消息</button>
+        <span id="save-hint"></span>
+        <span id="test-result"></span>
+      </div>
+    </div>
+
+    <div class="cfg-body" id="cfg-tab-epd" hidden>
+      <p class="note">每次轮询完成后，把全部账号的用量摘要推送到墨水屏（设备按刷新周期拉取上屏）。组件布局按账号自动生成：每账号每指标一行，越线的值显示为红色。自定义模板为静态样式，不随越线自动变红。</p>
+      <div class="switch-row">
+        <label class="strong"><input type="checkbox" id="epd-enabled"> 启用墨水屏推送</label>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>环境</label>
+          <select id="epd-env">
+            <option value="test">测试 test.mozhioffice.com</option>
+            <option value="prod">生产 www.mozhioffice.com</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>租户 ID（APPID）</label>
+          <input type="text" id="epd-appid" placeholder="STxxxxxxxx" autocomplete="off">
+        </div>
+        <div class="field full">
+          <label>Client ID</label>
+          <input type="text" id="epd-clientid" autocomplete="off">
+        </div>
+        <div class="field full">
+          <label>Client Secret</label>
+          <input type="password" id="epd-secret" autocomplete="off">
+        </div>
+      </div>
+      <div class="field full">
+        <label>推送设备（填好认证后点击右侧按钮拉取设备列表）</label>
+        <div class="keyrow">
+          <select id="epd-device-select"><option value="">— 未获取 —</option></select>
+          <button type="button" class="ghost" id="epd-devices" style="flex:none">获取设备列表</button>
+        </div>
+        <span class="note" style="margin-top:4px" id="epd-device-hint"></span>
+      </div>
+      <div class="field full">
+        <label>推送频率（与工具栏「读取间隔」复用，设备刷新周期自动对齐取整分钟）</label>
+        <input type="text" id="epd-refresh-note" disabled value="">
+      </div>
+      <div class="field full">
+        <label>推送内容模板（可选 · JSON · 留空使用自动布局）· <span id="epd-effective"></span></label>
+        <textarea id="epd-template" rows="8" spellcheck="false" placeholder='留空使用自动布局。点「反显当前布局」可把自动布局以变量形式生成到这里再微调。必须是完整的 components JSON，不是纯文本模板。'></textarea>
+        <span class="note" id="epd-template-status" style="margin-top:4px"></span>
+        <div class="epd-vars">
+          <span class="epd-vars-label">点击变量插入到模板光标处，插入账号：</span>
+          <select id="epd-var-idx"><option value="">自动</option></select>
+          <span id="epd-var-chips"></span>
+        </div>
+        <span class="note" style="margin:6px 0 0">变量说明：<code>{套餐名}</code>=账号名称，<code>{5小时余量}</code>/<code>{周余量}</code>/<code>{月余量}</code>=窗口剩余%，<code>{5小时重置日期}</code>/<code>{周重置时间}</code>=重置时间，<code>{账号余额}</code>=余额数字，<code>{额度剩余}</code>/<code>{额度总额}</code>=额度池，<code>{更新时间}</code>=推送时刻。带序号（如 <code>{2.周余量}</code>）取指定账号（= 卡片 #编号），不带序号 = 第一个有此数据的账号；无数据替换为空串。字号仅支持 12/16/24/32/40/48。</span>
+      </div>
+      <div class="panel-foot">
+        <button id="epd-reflect" class="ghost">反显当前布局为模板</button>
+        <button id="epd-test">保存并推送</button>
+        <span id="epd-result"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="accounts"></div>
+
+  <details class="alert-log" id="alert-log">
+    <summary>📜 告警记录（最近 30 条）<button class="ghost log-clear" id="btn-clear-log" title="清空记录">清空</button></summary>
+    <div id="alert-list"></div>
+  </details>
+
+  <dialog id="dlg">
+    <form class="dlg-form" id="dlg-form" method="dialog">
+      <h3 id="dlg-title">添加账号</h3>
+      <div class="er" id="dlg-provider-row">
+        <label>订阅类型</label>
+        <select id="dlg-provider"></select>
+        <span class="dlg-tagline" id="dlg-tagline"></span>
+      </div>
+      <div class="er">
+        <label>账号名称</label>
+        <input id="dlg-label" placeholder="例如：GLM 主号 / 公司账号" autocomplete="off">
+      </div>
+      <div id="dlg-fields"></div>
+      <div class="er" id="dlg-test-section">
+        <label class="strong-check"><input type="checkbox" id="dlg-test-enabled"> 启用定时模型调用测试（验证模型可用性 · 会消耗少量额度）</label>
+        <div class="dlg-test-body">
+          <div class="dlg-test-row">
+            <label class="dlg-test-label">时间</label>
+            <input type="time" id="dlg-test-time" value="10:00">
+            <button type="button" class="ghost mini" data-days-preset="workdays">工作日</button>
+            <button type="button" class="ghost mini" data-days-preset="all">每天</button>
+          </div>
+          <div class="dlg-test-row">
+            <label class="dlg-test-label">重复</label>
+            <span class="day-group" id="dlg-test-days"></span>
+          </div>
+          <div class="dlg-test-row">
+            <label class="dlg-test-label">调用地址</label>
+            <input type="text" id="dlg-test-url" placeholder="留空用官方地址；可填网关地址（含 /v1）或完整接口路径" autocomplete="off">
+          </div>
+          <div class="dlg-test-row">
+            <label class="dlg-test-label">模型</label>
+            <input type="text" id="dlg-test-model" placeholder="留空用该订阅默认模型" autocomplete="off">
+          </div>
+          <div class="dlg-test-row">
+            <label class="dlg-test-label">密钥覆盖</label>
+            <input type="password" id="dlg-test-key" placeholder="留空用账号 API Key（中转网关发独立 Key 时填写）" autocomplete="off">
+          </div>
+          <div class="dlg-test-row">
+            <label class="dlg-test-label">提示词</label>
+            <textarea id="dlg-test-prompt" rows="2" spellcheck="false"></textarea>
+          </div>
+          <div class="dlg-test-note">到点由后端直接调用，请求只含上面这条提示词（不附加任何系统提示词）；页面关着照常执行。</div>
+        </div>
+      </div>
+      <div class="form-err" id="dlg-err"></div>
+      <div class="e-actions">
+        <button type="submit" id="dlg-save">保存并查询</button>
+        <button type="button" class="ghost" id="dlg-cancel">取消</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="hist">
+    <div class="hist-head">
+      <h3 id="hist-title">用量历史</h3>
+      <div class="hist-tabs" id="hist-tabs">
+        <button type="button" class="ghost mini" data-range="24h">24 小时</button>
+        <button type="button" class="ghost mini" data-range="3d">3 天</button>
+        <button type="button" class="ghost mini" data-range="7d">7 天</button>
+        <button type="button" class="ghost mini" data-range="30d">30 天</button>
+      </div>
+      <button type="button" class="icon-btn" id="hist-close" title="关闭">✕</button>
+    </div>
+    <div class="hist-note" id="hist-note"></div>
+    <div class="hist-legend" id="hist-legend"></div>
+    <div class="hist-chart-wrap" id="hist-chart-wrap">
+      <div id="hist-chart"></div>
+      <div id="hist-tip" class="hist-tip" style="display:none"></div>
+    </div>
+  </dialog>
+
+  <footer>
+    <div id="proc-info" style="margin-bottom:6px"></div>
+    后端轮询官方接口并保存用量快照到本机 <code>data/</code>（accounts / settings / usage / alerts）——页面刷新、浏览器关闭都不丢数据。<br>
+    已支持订阅：<span id="footer-providers"></span> · 新增厂商只需在 <code>server/providers/</code> 注册一个适配器，前端自动适配 · Key 明文存本机，请勿把 data/ 目录外传。
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
