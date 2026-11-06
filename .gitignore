@@ -6,4 +6,7 @@ data-backup-*/
 *.db-wal
 *.db-shm
 参考项目/
-docs/.DS_Store
+.DS_Store
+.atomcode/
+.freebuff/
+CLAUDE.md

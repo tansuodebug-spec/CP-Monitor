@@ -419,6 +419,8 @@ export function renderTemplateComponents(templateStr, accounts, usage, now = Dat
       if (v === undefined) continue;
       if (String(v).trim() === "" || !Number.isFinite(Number(v))) return false; // 变量无数据（空串）或非数字 → 剔除
     }
+    // 颜色变量无数据 → 空串会被平台 90010 拒绝，回退默认黑色
+    if (typeof c.color === "string" && c.color.trim() === "") c.color = "0x0000";
     return true;
   });
   return components;
