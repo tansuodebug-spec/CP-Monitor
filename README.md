@@ -323,6 +323,8 @@ Meter 各字段的含义、三个 unit 对应的卡片形态与告警判定、�
 
 > [!WARNING]
 > - API Key / Kiro 凭据 / 钉钉加签密钥 / 墨水屏 Client Secret **明文**保存在本机 `data/monitor.db`（SQLite），请勿外传该目录；
+> - HTTP 接口**不回传**这些密钥：`/api/state` 等响应只给 `hasToken` / `hasSecret` / `hasClientSecret` / `hasKeyOverride` 标记，表单留空表示保持原值；
+> - 用量快照只保留白名单字段（`meta` 仅 `level` / `warning` / `available`），供应商返回的错误文本在下发前会擦掉疑似密钥（本账号凭据、`Bearer …`、`sk-…` 等），具体见 [HTTP API](docs/api.md)；
 > - 服务**没有任何登录鉴权**。默认监听 `0.0.0.0` 便于局域网访问，任何能访问该端口的人都可以读取账号列表、增删账号、修改设置——只在本机用请 `HOST=127.0.0.1 npm start`；需要多人访问请自行在反向代理层加认证。
 
 ---

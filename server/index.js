@@ -23,6 +23,7 @@ import {
 } from "./store.js";
 import { sendMarkdown } from "./dingtalk.js";
 import { getProvider, providerSummaries, maskKey } from "./providers/index.js";
+import { publicMeta, scrubSecrets } from "./redact.js";
 import { buildAlertContent, evaluateAccount, thresholdFor } from "./alerts.js";
 import { createScheduler } from "./scheduler.js";
 import { pushUsageScreen, listDevices, deriveRefreshMinutes, buildTemplateComponents, renderTemplateComponents, resolveScreenDims } from "./epd.js";
@@ -63,6 +64,9 @@ function publicAccount(account) {
     for (const def of provider.meters) thresholds[def.key] = thresholdFor(account, def);
   }
   const test = normalizeTest(account.test);
+  // keyOverride 是明文密钥，只回传「是否已设置」；前端表单同样不回显
+  const testView = { ...test };
+  delete testView.keyOverride;
   return {
     id: account.id,
     providerId: account.providerId,
@@ -71,7 +75,7 @@ function publicAccount(account) {
     maskedKey: maskKey(cred.apiKey || cred.accessToken),
     providerName: provider ? provider.name : account.providerId,
     thresholds,
-    test,
+    test: testView,
     hasKeyOverride: !!test.keyOverride,
     testNextAt: nextRunAt(test),
     testResult: testScheduler.getResult(account.id),
@@ -81,12 +85,40 @@ function publicAccount(account) {
 
 const SERVER_STARTED_AT = Date.now();
 
+/**
+ * 对外设置视图：密钥类字段只回传「是否已配置」，不把明文发给浏览器或任何 HTTP 客户端。
+ * 前端据此把输入框留空并提示「已配置，留空保持不变」，写入口见 patchSettings。
+ */
+function publicSettings() {
+  const n = settings.notify || {};
+  const e = settings.epd || {};
+  const { token, secret, ...notifyView } = n;
+  const { clientSecret, ...epdView } = e;
+  return {
+    ...settings,
+    notify: { ...notifyView, hasToken: !!token, hasSecret: !!secret },
+    epd: { ...epdView, hasClientSecret: !!clientSecret },
+  };
+}
+
+/** 密钥类字段：请求里留空 / 未提供 = 保持原值（前端不回显，保存时必然回传空串） */
+const SECRET_KEYS = { notify: ["token", "secret"], epd: ["clientSecret"] };
+
+function patchSettings(cur, patch, secretKeys) {
+  const next = { ...cur };
+  for (const [k, v] of Object.entries(patch)) {
+    if (secretKeys.includes(k) && !String(v ?? "").trim()) continue; // 留空 = 不修改
+    next[k] = v;
+  }
+  return next;
+}
+
 function stateBody() {
   return {
     now: Date.now(),
     process: { pid: process.pid, startedAt: SERVER_STARTED_AT, nodeVersion: process.version },
     providers: providerSummaries(),
-    settings,
+    settings: publicSettings(),
     scheduler: scheduler.status(),
     accounts: accounts.map(publicAccount),
     alerts: loadAlertLog().slice(0, 30),
@@ -108,10 +140,11 @@ async function fetchAndRecord(account) {
   }
   const snapshot = {
     ok: !!result.ok,
-    error: result.error || "",
+    // 上游错误体原样回传（HTTP 4xx/5xx 的 body 会被拼进 error），出门前擦一遍密钥
+    error: scrubSecrets(result.error || "", account),
     status: result.status,
     meters: Array.isArray(result.meters) ? result.meters : [],
-    meta: result.meta || {},
+    meta: publicMeta(result.meta),
     fetchedAt: Date.now(),
   };
   usage[account.id] = snapshot;
@@ -345,22 +378,22 @@ const routes = [
     if (body.pollIntervalSec != null) settings.pollIntervalSec = Math.min(3600, Math.max(15, Number(body.pollIntervalSec) || 60));
     if (body.paused != null) settings.paused = !!body.paused;
     if (body.notify && typeof body.notify === "object") {
-      settings.notify = { ...settings.notify, ...body.notify };
+      settings.notify = patchSettings(settings.notify, body.notify, SECRET_KEYS.notify);
       // 开关/机器人配置变更后，对已存快照立即重判（无需等下一轮询）
       await reevaluateAll();
     }
     if (body.epd && typeof body.epd === "object") {
-      settings.epd = { ...settings.epd, ...body.epd };
+      settings.epd = patchSettings(settings.epd, body.epd, SECRET_KEYS.epd);
     }
     saveSettings(settings);
     scheduler.reschedule();
-    return { ok: true, settings };
+    return { ok: true, settings: publicSettings() };
   }],
 
   ["POST", /^\/api\/epd\/devices$/, async (m, req) => {
     const body = await readBody(req);
     if (body.epd && typeof body.epd === "object") {
-      settings.epd = { ...settings.epd, ...body.epd };
+      settings.epd = patchSettings(settings.epd, body.epd, SECRET_KEYS.epd);
       saveSettings(settings);
     }
     const epd = settings.epd;
@@ -397,7 +430,7 @@ const routes = [
   ["POST", /^\/api\/epd\/push$/, async (m, req) => {
     const body = await readBody(req);
     if (body.epd && typeof body.epd === "object") {
-      settings.epd = { ...settings.epd, ...body.epd };
+      settings.epd = patchSettings(settings.epd, body.epd, SECRET_KEYS.epd);
       saveSettings(settings);
     }
     try {
@@ -416,7 +449,7 @@ const routes = [
   ["POST", /^\/api\/notify\/test$/, async (m, req) => {
     const body = await readBody(req);
     if (body.notify && typeof body.notify === "object") {
-      settings.notify = { ...settings.notify, ...body.notify };
+      settings.notify = patchSettings(settings.notify, body.notify, SECRET_KEYS.notify);
       saveSettings(settings);
     }
     // 用 GLM 5 小时窗口造一条示例越线数据，直观看到模板真实排版

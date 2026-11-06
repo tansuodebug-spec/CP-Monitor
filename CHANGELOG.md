@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### 安全
+
+- 接口不再回传密钥明文：`/api/state` 与 `PUT /api/settings` 的响应中，钉钉 `token` / 加签 `secret` / 墨水屏 `clientSecret` / 模型测试 `keyOverride` 只保留 `hasToken` / `hasSecret` / `hasClientSecret` / `hasKeyOverride` 标记，写入口改为「留空 = 保持原值」。
+- 新增 `server/redact.js`：用量快照的 `meta` 改为白名单（`level` / `warning` / `available`），`error` 中的上游原文在落库与下发前擦除疑似密钥（本账号凭据、`Bearer …`、`sk-…` 等），并补充对应单测。
+
 ## [1.0.0] - 2026-11-05
 
 首个公开版本。

@@ -399,7 +399,7 @@
   /* ───────── 设置面板 ───────── */
   function syncCfgDot() {
     const n = state.settings.notify || {};
-    $("cfg-dot").classList.toggle("on", !!(n.enabled && n.token));
+    $("cfg-dot").classList.toggle("on", !!(n.enabled && n.hasToken));
   }
 
   function initPanel() {
@@ -407,10 +407,13 @@
     const n = s.notify;
     $("interval").value = String(s.pollIntervalSec);
     $("cfg-enabled").checked = !!n.enabled;
-    $("cfg-token").value = n.token || "";
+    // 密钥不回显（/api/state 只给 hasToken/hasSecret）：留空 = 不修改，后端同样忽略空值
+    $("cfg-token").value = "";
+    if (n.hasToken) $("cfg-token").placeholder = "已配置（留空保持不变）";
     $("cfg-mode").value = n.mode || "keyword";
     $("cfg-keyword").value = n.keyword || "";
-    $("cfg-secret").value = n.secret || "";
+    $("cfg-secret").value = "";
+    if (n.hasSecret) $("cfg-secret").placeholder = "已配置（留空保持不变）";
     $("cfg-title").value = n.title || "";
     $("cfg-template").value = n.template || "";
     const epd = s.epd || {};
@@ -418,7 +421,8 @@
     $("epd-env").value = epd.env || "test";
     $("epd-appid").value = epd.appId || "";
     $("epd-clientid").value = epd.clientId || "";
-    $("epd-secret").value = epd.clientSecret || "";
+    $("epd-secret").value = "";
+    if (epd.hasClientSecret) $("epd-secret").placeholder = "已配置（留空保持不变）";
     $("epd-template").value = epd.template || "";
     updateEpdEffective();
     updateEpdVarChips();

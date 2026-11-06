@@ -2,6 +2,13 @@
 
 服务默认监听 `http://127.0.0.1:5590`，所有接口返回 JSON，无鉴权（仅面向本机 / 可信局域网使用）。
 
+密钥类字段**只写不读**：`settings.notify.token`、`settings.notify.secret`、`settings.epd.clientSecret`、`account.test.keyOverride` 不会出现在任何响应里，只返回 `hasToken` / `hasSecret` / `hasClientSecret` / `hasKeyOverride` 布尔标记。写入口一律「留空 = 保持原值」，因此无法通过接口清空已保存的密钥（直接在设置里改成禁用即可）。
+
+用量快照（`accounts[].usage`）也做了两道收口，见 `server/redact.js`：
+
+- `usage.meta` 只保留白名单键 `level` / `warning` / `available`（字符串截 200 字符），适配器返回的其他字段一律丢弃，不会跟着下发或落库；
+- `usage.error` 里的上游原文会擦掉疑似密钥：本账号已知凭据（`apiKey` / `accessToken` / `refreshToken` / `clientSecret` / `secretAccessKey`，以及 `test.keyOverride`）替换为 `***`，并兜底擦除 `Bearer …`、`sk-` / `pk-` / `rk-` 开头的串与 `"api_key":"…"` 这类键值对。错误结构、HTTP 状态码与其余文本保持不变，便于诊断。
+
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/providers` | 供应商元数据（表单定义 + 指标定义） |

@@ -99,6 +99,15 @@ export default {
 - 凭据轮换（如 OAuth refresh token）用 `ctx.persistAccounts()` 写回，参考 `kiro.js` / `codex.js`。
 - 凭据复杂时实现 `parseImport(text)`，把用户粘贴的导出 JSON 解析成 `{ label, credentials }`。
 
+### meta 与错误文本（会对外下发）
+
+`fetch()` 的返回值会进 `/api/state` 并落库，所以 `server/redact.js` 在写入快照前做了两道收口：
+
+- **`meta` 走白名单**：只保留 `level` / `warning` / `available` 三个键（字符串截 200 字符），其他字段一律丢弃。想把套餐名、提示文案给前端看，就只用这三个键；确需新键时先改 `META_ALLOWED`，并确认它不含凭据、请求头或完整响应。
+- **`error` 会擦密钥**：本账号 `credentials` 中字段名含 key / token / secret 的值、`test.keyOverride`，以及 `Bearer …`、`sk-…`、`"api_key":"…"` 这类形状会被替换成 `***`，其余文本保留。
+
+所以把上游错误体截断后放进 `error` 是安全的（便于用户诊断），但**不要**主动拼接请求头、`Authorization` 或完整响应。
+
 ### 为新厂商写测试
 
 在 `test/providers.test.js` 里照抄一个 mock fetch 用例，不需要真实 Key：
@@ -127,6 +136,7 @@ test("xxx：把响应映射成 percent 指标", async () => {
 - [ ] `form` 里每个凭据字段都有 `label`，密钥类字段 `type: "password"`
 - [ ] `meters` 的 key 稳定（改动会让历史阈值与曲线对不上），unit 取值合法
 - [ ] 每家厂商至少一个 mock fetch 用例，覆盖成功路径与一个失败路径
+- [ ] `meta` 只使用白名单键（`level` / `warning` / `available`），没有把请求头、凭据或整段响应塞进去
 - [ ] `node --check` 与 `npm test` 均通过
 - [ ] README「支持的厂商」表格补一行；若该厂商不支持模型调用测试，在「定时模型调用测试」小节注明原因
 - [ ] 未提交任何真实凭据、`data/` 或 `monitor.db`
